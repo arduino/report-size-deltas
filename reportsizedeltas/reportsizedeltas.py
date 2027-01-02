@@ -1,4 +1,5 @@
 import csv
+import contextlib
 import io
 import json
 import logging
@@ -304,7 +305,16 @@ class ReportSizeDeltas:
         Keyword arguments:
         artifacts_folder_object -- object containing the data about the temporary folder that stores the Markdown files
         """
-        with artifacts_folder_object as artifacts_folder:
+        # Local pull-request reports pass a pathlib.Path, while downloaded
+        # workflow artifacts pass TemporaryDirectory.  Path objects are not
+        # context managers (Python 3.13+ reports this as a deprecation/error),
+        # so only enter objects that own temporary-directory cleanup.
+        if isinstance(artifacts_folder_object, (str, os.PathLike)):
+            artifacts_folder_context = contextlib.nullcontext(artifacts_folder_object)
+        else:
+            artifacts_folder_context = artifacts_folder_object
+
+        with artifacts_folder_context as artifacts_folder:
             # artifact_folder will be a string when running in non-local report mode
             artifacts_folder = pathlib.Path(artifacts_folder)
             sketches_reports = []

@@ -540,6 +540,16 @@ def test_get_sketches_reports(test_data_folder_name):
         assert sketches_reports == json.load(golden_sketches_reports_file)
 
 
+def test_get_sketches_reports_accepts_path():
+    """Local report mode passes a Path instead of TemporaryDirectory."""
+    report_size_deltas = get_reportsizedeltas_object()
+    reports_folder = test_data_path.joinpath("test_get_sketches_reports", "single-artifact", "artifacts")
+
+    reports = report_size_deltas.get_sketches_reports(artifacts_folder_object=reports_folder)
+
+    assert reports
+
+
 @pytest.mark.parametrize(
     "report_data, fqbn_data, expected_report_data",
     [
